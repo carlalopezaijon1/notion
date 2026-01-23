@@ -19,30 +19,18 @@
   }
 
   .grid-item {
-    background: white;
-    border-radius: 8px;
+    width: 100%;
+    aspect-ratio: 1 / 1; /* cuadrado perfecto */
     overflow: hidden;
-    position: relative;
+    border-radius: 8px;
     box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-    display: flex;
-    flex-direction: column;
   }
 
   .grid-item img {
     width: 100%;
-    aspect-ratio: 1 / 1; /* Esto fuerza que la imagen sea siempre cuadrada */
-    object-fit: cover;   /* Recorta la imagen si no es cuadrada para que no se deforme */
+    height: 100%;
+    object-fit: cover; /* llena el cuadro recortando si hace falta */
     display: block;
-  }
-
-  .info {
-    padding: 8px;
-  }
-
-  .info input, .info textarea, .info input[type="date"] {
-    width: 100%;
-    margin-bottom: 5px;
-    box-sizing: border-box;
   }
 
   .add-img {
@@ -53,7 +41,7 @@
 </head>
 <body>
 
-<h2>Grid para Notion / Instagram Style 📸</h2>
+<h2>Grid Instagram 📸</h2>
 
 <input type="file" id="imageInput" class="add-img" multiple accept="image/*">
 
