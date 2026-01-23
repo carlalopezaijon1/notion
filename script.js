@@ -9,15 +9,13 @@ imageInput.addEventListener('change', (e) => {
     reader.onload = (event) => {
       const item = document.createElement('div');
       item.className = 'grid-item';
-      item.innerHTML = `
-        <img src="${event.target.result}" alt="Image">
-        <div class="info">
-          <input type="text" placeholder="Copy...">
-          <input type="date" placeholder="Fecha de publicación">
-        </div>
-      `;
-      grid.appendChild(item);
+      item.innerHTML = `<img src="${event.target.result}" alt="Image">`;
+      // Añadimos al principio del grid
+      grid.prepend(item);
     };
     reader.readAsDataURL(file);
   });
+
+  // Limpiar el input para poder subir la misma imagen otra vez si se quiere
+  imageInput.value = '';
 });
