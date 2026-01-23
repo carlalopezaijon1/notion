@@ -111,35 +111,26 @@
   let draggedItem = null;
 
   imageInput.addEventListener('change', (e) => {
-    const files = Array.from(e.target.files);
+  const files = Array.from(e.target.files);
+  const newImages = [];
 
-    files.forEach(file => {
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        const item = document.createElement('div');
-        item.className = 'grid-item';
-        item.setAttribute('draggable', 'true');
-        item.innerHTML = `
-          <button class="delete-btn">✕</button>
-          <img src="${event.target.result}">
-        `;
+  let loaded = 0;
 
-        grid.prepend(item);
-        addDragAndDrop(item);
+  files.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      newImages.push(event.target.result);
+      loaded++;
 
-        item.querySelector('.delete-btn').addEventListener('click', (e) => {
-          e.stopPropagation();
-          item.remove();
-          saveGrid();
-        });
-
-        saveGrid();
-      };
-      reader.readAsDataURL(file);
-    });
-
-    imageInput.value = '';
+      if (loaded === files.length) {
+        addImagesToFirestore(newImages);
+      }
+    };
+    reader.readAsDataURL(file);
   });
+
+  imageInput.value = '';
+});
 
   function addDragAndDrop(item) {
     item.addEventListener('dragstart', () => {
@@ -172,7 +163,13 @@
     });
     docRef.set({ images });
   }
-
+  function addImagesToFirestore(newImages) {
+  docRef.get().then(doc => {
+    const existing = doc.exists ? doc.data().images || [] : [];
+    const updated = [...newImages, ...existing];
+    docRef.set({ images: updated });
+  });
+}
   function loadGrid() {
     docRef.onSnapshot((doc) => {
       if (!doc.exists) return;
