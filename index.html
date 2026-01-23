@@ -24,10 +24,14 @@
     overflow: hidden;
     position: relative;
     box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    display: flex;
+    flex-direction: column;
   }
 
   .grid-item img {
     width: 100%;
+    aspect-ratio: 1 / 1; /* Esto fuerza que la imagen sea siempre cuadrada */
+    object-fit: cover;   /* Recorta la imagen si no es cuadrada para que no se deforme */
     display: block;
   }
 
