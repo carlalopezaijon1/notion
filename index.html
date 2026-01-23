@@ -86,8 +86,14 @@
 <input type="file" id="imageInput" multiple accept="image/*">
 
 <div class="grid" id="grid"></div>
-
+  
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+  
 <script>
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.firestore();
+  const docRef = db.collection("grids").doc("main");
   const grid = document.getElementById('grid');
   const imageInput = document.getElementById('imageInput');
 
@@ -128,6 +134,7 @@
     item.addEventListener('dragend', () => {
       draggedItem = null;
       item.classList.remove('dragging');
+      saveGrid();
     });
 
     item.addEventListener('dragover', (e) => {
@@ -142,6 +149,43 @@
       }
     });
   }
+  saveGrid();
+  function saveGrid() {
+  const images = [];
+  document.querySelectorAll('.grid-item img').forEach(img => {
+    images.push(img.src);
+  });
+
+  docRef.set({ images });
+}
+
+function loadGrid() {
+  docRef.onSnapshot((doc) => {
+    if (!doc.exists) return;
+
+    grid.innerHTML = "";
+
+    doc.data().images.forEach(src => {
+      const item = document.createElement('div');
+      item.className = 'grid-item';
+      item.setAttribute('draggable', 'true');
+      item.innerHTML = `
+        <button class="delete-btn">✕</button>
+        <img src="${src}">
+      `;
+
+      grid.appendChild(item);
+      addDragAndDrop(item);
+
+      item.querySelector('.delete-btn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        item.remove();
+        saveGrid();
+      });
+    });
+  });
+}
+loadGrid();
 </script>
 
 </body>
