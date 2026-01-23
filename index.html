@@ -1,37 +1,60 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Grid</title>
+<title>Grid Notion</title>
 <style>
-body {
-  margin: 0;
-  padding: 12px;
-  background: white;
-}
+  body {
+    font-family: sans-serif;
+    margin: 0;
+    padding: 20px;
+    background: #f0f0f0;
+  }
 
-.grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-}
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
 
-.grid img {
-  width: 100%;
-  aspect-ratio: 1 / 1;
-  object-fit: cover;
-  border-radius: 6px;
-}
+  .grid-item {
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  }
+
+  .grid-item img {
+    width: 100%;
+    display: block;
+  }
+
+  .info {
+    padding: 8px;
+  }
+
+  .info input, .info textarea, .info input[type="date"] {
+    width: 100%;
+    margin-bottom: 5px;
+    box-sizing: border-box;
+  }
+
+  .add-img {
+    display: block;
+    margin-bottom: 20px;
+  }
 </style>
 </head>
 <body>
 
-<div class="grid">
-  <img src="URL_1">
-  <img src="URL_2">
-  <img src="URL_3">
-</div>
+<h2>Grid para Notion / Instagram Style 📸</h2>
 
+<input type="file" id="imageInput" class="add-img" multiple accept="image/*">
+
+<div class="grid" id="grid"></div>
+
+<script src="script.js"></script>
 </body>
 </html>
