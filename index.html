@@ -34,7 +34,33 @@
     overflow: hidden;
     cursor: grab;
   }
+  .grid-item {
+  position: relative;
+  }
 
+  .delete-btn {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  background: rgba(0, 0, 0, 0.7);
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 26px;
+  height: 26px;
+  font-size: 14px;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  }
+
+.grid-item:hover .delete-btn {
+  opacity: 1;
+}
+
+.delete-btn:hover {
+  background: #ff3b3b;
+}
   .grid-item:active {
     cursor: grabbing;
   }
@@ -74,9 +100,16 @@
         const item = document.createElement('div');
         item.classList.add('grid-item');
         item.setAttribute('draggable', 'true');
-        item.innerHTML = '<img src="' + event.target.result + '">';
+        item.innerHTML = `
+          <button class="delete-btn">✕</button>
+          <img src="${event.target.result}">
+          `;
         grid.prepend(item);
         addDragAndDrop(item);
+        item.querySelector('.delete-btn').addEventListener('click', (e) => {
+          e.stopPropagation();
+          item.remove();
+        });
       };
       reader.readAsDataURL(file);
     });
