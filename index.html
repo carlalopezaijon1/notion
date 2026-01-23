@@ -10,85 +10,23 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
 
 <style>
-  body {
-    font-family: sans-serif;
-    background: #f5f5f5;
-    margin: 0;
-    padding: 20px;
-  }
-
-  h2 {
-    margin-bottom: 10px;
-  }
-
-  input {
-    margin-bottom: 20px;
-  }
-
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
-  }
-
-  .grid-item {
-    position: relative;
-    aspect-ratio: 4 / 5;
-    border-radius: 10px;
-    overflow: hidden;
-    cursor: grab;
-    background: #ddd;
-  }
-
-  .grid-item:active {
-    cursor: grabbing;
-  }
-
-  .grid-item img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    pointer-events: none;
-    user-select: none;
-  }
-
-  .dragging {
-    opacity: 0.4;
-  }
-
-  .delete-btn {
-    position: absolute;
-    top: 6px;
-    right: 6px;
-    width: 26px;
-    height: 26px;
-    border: none;
-    border-radius: 50%;
-    background: rgba(0,0,0,0.7);
-    color: white;
-    font-size: 14px;
-    cursor: pointer;
-    opacity: 0;
-    transition: opacity 0.2s ease;
-    z-index: 10;
-  }
-
-  .grid-item:hover .delete-btn {
-    opacity: 1;
-  }
-
-  .delete-btn:hover {
-    background: #ff3b3b;
-  }
+  body { font-family: sans-serif; background: #f5f5f5; margin:0; padding:20px; }
+  h2 { margin-bottom: 10px; }
+  input { margin-bottom: 20px; }
+  .grid { display:grid; grid-template-columns: repeat(3, 1fr); gap:10px; }
+  .grid-item { position:relative; aspect-ratio:1/1; border-radius:10px; overflow:hidden; cursor:grab; background:#ddd; }
+  .grid-item:active { cursor:grabbing; }
+  .grid-item img { width:100%; height:100%; object-fit:cover; pointer-events:none; user-select:none; }
+  .dragging { opacity:0.4; }
+  .delete-btn { position:absolute; top:6px; right:6px; width:26px; height:26px; border:none; border-radius:50%; background:rgba(0,0,0,0.7); color:white; font-size:14px; cursor:pointer; opacity:0; transition:opacity 0.2s ease; z-index:10; }
+  .grid-item:hover .delete-btn { opacity:1; }
+  .delete-btn:hover { background:#ff3b3b; }
 </style>
 </head>
-
 <body>
 
 <h3>📸 Instagram Grid</h3>
-
 <input type="file" id="imageInput" multiple accept="image/*">
-
 <div class="grid" id="grid"></div>
 
 <script>
@@ -107,30 +45,36 @@
 
   const grid = document.getElementById('grid');
   const imageInput = document.getElementById('imageInput');
-
   let draggedItem = null;
 
+  // Subir nuevas imágenes
   imageInput.addEventListener('change', (e) => {
-  const files = Array.from(e.target.files);
-  const newImages = [];
+    const files = Array.from(e.target.files);
+    const newImages = [];
+    let loaded = 0;
 
-  let loaded = 0;
+    files.forEach(file => {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        newImages.push(event.target.result);
+        loaded++;
+        if (loaded === files.length) {
+          addImagesToFirestore(newImages);
+        }
+      };
+      reader.readAsDataURL(file);
+    });
 
-  files.forEach(file => {
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      newImages.push(event.target.result);
-      loaded++;
-
-      if (loaded === files.length) {
-        addImagesToFirestore(newImages);
-      }
-    };
-    reader.readAsDataURL(file);
+    imageInput.value = '';
   });
 
-  imageInput.value = '';
-});
+  function addImagesToFirestore(newImages) {
+    docRef.get().then(doc => {
+      const existing = doc.exists ? doc.data().images || [] : [];
+      const updated = [...newImages, ...existing]; // nuevas arriba
+      docRef.set({ images: updated }, { merge: true });
+    });
+  }
 
   function addDragAndDrop(item) {
     item.addEventListener('dragstart', () => {
@@ -148,48 +92,33 @@
       e.preventDefault();
       const bounding = item.getBoundingClientRect();
       const offset = bounding.y + bounding.height / 2;
-      if (e.clientY - offset > 0) {
-        item.after(draggedItem);
-      } else {
-        item.before(draggedItem);
-      }
+      if (e.clientY - offset > 0) item.after(draggedItem);
+      else item.before(draggedItem);
     });
   }
 
   function saveGrid() {
     const images = [];
-    document.querySelectorAll('.grid-item img').forEach(img => {
-      images.push(img.src);
-    });
-    docRef.set({ images });
+    document.querySelectorAll('.grid-item img').forEach(img => images.push(img.src));
+    docRef.set({ images }, { merge: true });
   }
-  function addImagesToFirestore(newImages) {
-  docRef.get().then(doc => {
-    const existing = doc.exists ? doc.data().images || [] : [];
-    const updated = [...newImages, ...existing];
-    docRef.set({ images: updated });
-  });
-}
+
   function loadGrid() {
     docRef.onSnapshot((doc) => {
       if (!doc.exists) return;
-
       const images = doc.data().images || [];
       grid.innerHTML = "";
-
       images.forEach(src => {
         const item = document.createElement('div');
         item.className = 'grid-item';
-        item.setAttribute('draggable', 'true');
+        item.setAttribute('draggable','true');
         item.innerHTML = `
           <button class="delete-btn">✕</button>
           <img src="${src}">
         `;
-
         grid.appendChild(item);
         addDragAndDrop(item);
-
-        item.querySelector('.delete-btn').addEventListener('click', (e) => {
+        item.querySelector('.delete-btn').addEventListener('click', e => {
           e.stopPropagation();
           item.remove();
           saveGrid();
